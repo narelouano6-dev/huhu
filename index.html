@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Missing You Babyy</title>
+<style>
+  :root{
+    --bg:#07020a;
+    --accent:#ff86c9;
+    --muted:#eee;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#06010a,#12021a);font-family:Inter,system-ui,Arial,sans-serif;color:var(--muted)}
+  .page{display:none;height:100vh;width:100vw;align-items:center;justify-content:center;flex-direction:column;padding:20px;box-sizing:border-box;opacity:0;transition:opacity .8s}
+  .page.active{display:flex;opacity:1}
+  h1,h2{margin:.5rem 0;text-align:center}
+  .btnrow{margin-top:18px}
+  button{background:var(--accent);border:none;padding:12px 20px;margin:8px;border-radius:999px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .12s}
+  button:hover{transform:translateY(-3px)}
+  img.responsive{max-width:100%;height:auto;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .gif-grid{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .gif-grid img{width:260px;height:260px;object-fit:cover;border-radius:14px}
+  .big-row{display:flex;width:100%;height:100vh}
+  .big-row img{width:50%;height:100vh;object-fit:cover}
+  .lyrics{margin-top:18px;font-size:20px;min-height:26px;opacity:.95}
+  .final-letter{max-width:900px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));padding:26px;border-radius:16px;backdrop-filter: blur(6px)}
+  /* light animation after song ends */
+  .lights{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .6s}
+  .lights.active{opacity:1}
+  .spark{position:absolute;border-radius:50%;filter:blur(40px);opacity:.08}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active">
+  <h1>Do you miss me my baby?</h1>
+  <div class="btnrow">
+    <button onclick="answerQuestion(1,'Yes')">Yes</button>
+    <button onclick="answerQuestion(1,'No')">No</button>
+  </div>
+</div>
+
+<!-- PAGE 2 (GIFs & second question) -->
+<div id="page2" class="page">
+  <div class="gif-grid">
+    <img class="responsive" src="https://media2.giphy.com/media/v1.Y2lkPTZjMDliOTUydjdrMXhqM3l0a3dvZHFucXFtaWR3azk1c3BicnBpdnJsMTRuM2ExcyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/jolBooTsgDPDKhpPXJ/giphy.gif" alt="gif1">
+    <img class="responsive" src="https://media.giphy.com/media/3OhXBaoR1tVPW/giphy.gif" alt="gif2">
+    <img class="responsive" src="https://media4.giphy.com/media/v1.Y2lkPTZjMDliOTUycWh1aW41N3J3bGNuZ2xvY3k2emF4YXd1dWl6MDE3Z283dHFsOXM4ZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/klu2KSBQwdYA/giphy.gif" alt="gif3">
+  </div>
+  <h2>This is me when I'm missing you 😿</h2>
+  <div class="lyrics">Can you listen to this music for a second my babyy?</div>
+  <div class="btnrow">
+    <button onclick="answerQuestion(2,'Yes')">Yes</button>
+    <button onclick="answerQuestion(2,'No')">No</button>
+  </div>
+</div>
+
+<!-- PAGE 3 (sad - early 'no') -->
+<div id="page3" class="page">
+  <div class="final-letter">
+    <h1>You don't love me anymore my babyy 😿</h1>
+    <p style="opacity:.85">Maybe we can't go back. I hope you remember the good things — I'm still here.</p>
+  </div>
+</div>
+
+<!-- PAGE 4 (music YES -> big gifs + lyrics + song) -->
+<div id="page4" class="page">
+  <div class="big-row" id="bigRow">
+    <img src="https://media2.giphy.com/media/v1.Y2lkPTZjMDliOTUyMnI2bWV4cXRhNHkzYjl4N3FndXJvYXZqZThoY3YxOWVsMmR6aGRhbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/kqRb2OuD8OskE/giphy.gif" alt="leftgif">
+    <img src="https://media4.giphy.com/media/v1.Y2lkPTZjMDliOTUyZ3Z0dXpjN3l3YzZjOXRic3Rtdzd4aHJvanNuZHZwYm1rMDdheHo0eiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KHc9I0fuVyqti/giphy.gif" alt="rightgif">
+  </div>
+  <div style="position:relative;z-index:2">
+    <div class="lyrics" id="lyricLine"> </div>
+  </div>
+
+  <!-- Audio: change filename by uploading to same folder -->
+  <audio id="song" preload="auto">
+    <source src="Bastille - Good Grief (Official Music Video).mp3" type="audio/mp3">
+    Your browser does not support audio playback.
+  </audio>
+</div>
+
+<!-- PAGE 5 (sad - after second no) -->
+<div id="page5" class="page">
+  <div class="final-letter">
+    <h1>You don't love me anymore my babyy 😿</h1>
+    <p style="opacity:.85">I hope one day you'll listen again.</p>
+  </div>
+</div>
+
+<!-- Lights animation (hidden until song ends) -->
+<div class="lights" id="lights">
+  <div class="spark" style="left:10%;top:20%;width:520px;height:520px;background:radial-gradient(circle at 20% 20%, #ff9ecb, transparent 30%);"></div>
+  <div class="spark" style="left:70%;top:10%;width:420px;height:420px;background:radial-gradient(circle at 50% 50%, #ffd7f0, transparent 30%);"></div>
+  <div class="spark" style="left:40%;top:60%;width:720px;height:720px;background:radial-gradient(circle at 30% 70%, #ffb6e8, transparent 30%);"></div>
+</div>
+
+<script>
+/* ========== CONFIG ========== */
+const WEBHOOK_URL = "https://discord.com/api/webhooks/1295504449669824673/MzLV0rLSb0KrJ12CBoHhIHSKYx63wLgnuSJhzpqsWWlkzfu5UCISb_taZPaoYbL93d_O";
+const SONG_FILENAME = "Bastille - Good Grief (Official Music Video).mp3";
+
+/* Lyrics array: {t: seconds, text: "line"}. 
+   Fill this with the times you want each line to appear. 
+   IMPORTANT: do not paste entire copyrighted lyrics if you don't have right to reproduce.
+   Use your own short lines or only small excerpts under fair use. */
+const lyrics = [
+  /* Example placeholders (replace with your timestamps and lines): */
+  {t: 2, text: "This is me when I'm missing you."},
+  {t: 8, text: "Thinking of your smile."},
+  {t: 16, text: "Every night I call your name."},
+  /* Add more as needed */
+];
+
+/* ========== APP STATE ========== */
+let answers = { q1: null, q2: null };
+let webhookSent = false;
+const audio = document.getElementById('song');
+audio.src = SONG_FILENAME; // ensures we use uploaded filename
+
+/* Basic page switch */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* Called when user answers a question */
+function answerQuestion(qNum, value){
+  if(qNum === 1){
+    answers.q1 = value;
+    if(value === 'Yes'){
+      showPage('page2');
+    } else {
+      answers.q2 = 'Skipped';
+      // send at last page (user finished early)
+      showPage('page3');
+      sendToWebhookIfNeeded();
+    }
+  } else if(qNum === 2){
+    answers.q2 = value;
+    if(value === 'Yes'){
+      // go to music page and prepare playback + lyric sync
+      showPage('page4');
+      startMusicFlow();
+    } else {
+      showPage('page5');
+      sendToWebhookIfNeeded();
+    }
+  }
+}
+
+/* ========== Music + Lyrics + final letter ========== */
+function startMusicFlow(){
+  // try to play (user clicked so allowed)
+  audio.currentTime = 0;
+  audio.play().catch(err => {
+    console.warn("Auto-play blocked:", err);
+  });
+  // lyric sync
+  const lyricEl = document.getElementById('lyricLine');
+  let i = 0;
+  function updateLyric(){
+    const t = audio.currentTime;
+    // advance pointer while next lyric time <= current time
+    while(i < lyrics.length && t >= lyrics[i].t){
+      lyricEl.textContent = lyrics[i].text;
+      i++;
+    }
+  }
+  // when song ends: show lights + final message and send webhook
+  audio.addEventListener('timeupdate', updateLyric);
+  audio.addEventListener('ended', () => {
+    // show "lights" visual
+    document.getElementById('lights').classList.add('active');
+    // show final love message in a little overlay
+    setTimeout(() => {
+      showFinalLetterAfterSong();
+    }, 700); // small pause for effect
+  }, {once:true});
+}
+
+/* show final letter (after song) */
+function showFinalLetterAfterSong(){
+  const wrapper = document.createElement('div');
+  wrapper.className = 'final-letter';
+  wrapper.style.marginTop = '20px';
+  wrapper.innerHTML = `<h1>Lights on... I love you 😿❤️</h1><p style="opacity:.9">Thank you for listening. You mean everything to me.</p>`;
+  // append to page4 under lyrics
+  const page4 = document.getElementById('page4');
+  page4.appendChild(wrapper);
+  // send webhook once (song path)
+  sendToWebhookIfNeeded();
+}
+
+/* ========== Webhook sending (attempt) ========== */
+function sendToWebhookPayload(){
+  const now = new Date().toLocaleString();
+  const content = `💌 **New Response from Babyy**\n🕒 ${now}\n\nQ1 — Do you miss me my baby? → **${answers.q1 ?? 'No answer'}**\nQ2 — Can you listen to this music? → **${answers.q2 ?? 'No answer'}**`;
+  return { content };
+}
+
+/* Attempts to POST directly to Discord (may be blocked by CORS) */
+function sendToWebhookIfNeeded(){
+  if(webhookSent) return;
+  webhookSent = true; // ensure single send attempt
+  const payload = sendToWebhookPayload();
+
+  // Try direct fetch first
+  fetch(WEBHOOK_URL, {
+    method: 'POST',
+    mode: 'cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(resp => {
+    if(resp.ok){
+      console.log('Webhook sent successfully (direct).');
+    } else {
+      console.warn('Direct webhook returned not-ok:', resp.status);
+      showWebhookFallbackNotice();
+    }
+  }).catch(err => {
+    console.warn('Direct webhook failed (likely CORS):', err);
+    showWebhookFallbackNotice();
+  });
+}
+
+/* If direct send fails, show an unobtrusive note with copy button and explain workaround */
+function showWebhookFallbackNotice(){
+  // create a small notice UI telling you CORS blocked it and offering alternatives
+  const notice = document.createElement('div');
+  notice.style.position = 'fixed';
+  notice.style.right = '14px';
+  notice.style.bottom = '14px';
+  notice.style.background = '#111';
+  notice.style.color = '#fff';
+  notice.style.padding = '12px';
+  notice.style.borderRadius = '10px';
+  notice.style.boxShadow = '0 8px 30px rgba(0,0,0,.6)';
+  notice.style.zIndex = 9999;
+  notice.innerHTML = `
+    <div style="font-weight:700;margin-bottom:6px">Webhook blocked by browser (CORS)</div>
+    <div style="font-size:13px;opacity:.9">To reliably receive answers, use one of the simple forwarding options shown below or copy the JSON payload and send it from a small server.</div>
+    <div style="margin-top:8px;display:flex;gap:8px">
+      <button id="copyPayload" style="background:${getComputedStyle(document.documentElement).getPropertyValue('--accent')};padding:8px;border-radius:8px;border:none;cursor:pointer">Copy payload</button>
+      <button id="openGuide" style="background:#333;padding:8px;border-radius:8px;border:none;cursor:pointer">How to forward</button>
+    </div>
+  `;
+  document.body.appendChild(notice);
+
+  document.getElementById('copyPayload').onclick = () => {
+    navigator.clipboard.writeText(JSON.stringify(sendToWebhookPayload(), null, 2)).then(()=> {
+      alert('Payload copied — paste it into your server or Apps Script.');
+    });
+  };
+  document.getElementById('openGuide').onclick = () => {
+    window.open('https://gist.github.com/', '_blank'); // quick pointer — below I give steps in GitHub description
+  };
+}
+
+/* ========== END ========== */
+</script>
+</body>
+</html>
